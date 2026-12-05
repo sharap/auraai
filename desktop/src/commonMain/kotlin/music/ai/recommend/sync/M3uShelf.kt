@@ -49,7 +49,7 @@ class M3uShelf(
         fun keyOf(song: Song): TrackKey = TrackKey.describe(
             artist = song.artist,
             title = song.title,
-            fileName = song.path.substringAfterLast('/'),
+            fileName = fileNameOf(song.path),
             durationMs = song.duration
         )
     }

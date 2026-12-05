@@ -1,7 +1,7 @@
 name: Desktop release
 
-# Pushing a version tag publishes a release with the Debian package attached, so a release is a
-# `git tag` rather than someone remembering to build and upload by hand.
+# Pushing a version tag publishes a release with the Debian package and the Windows installer
+# attached, so a release is a `git tag` rather than someone remembering to build and upload by hand.
 #
 # Named for the desktop port because that is all it builds, but the release it drafts is the one
 # release of both ports. The APKs want 438 MB of model weights and the release key, the rpm wants a
@@ -22,9 +22,41 @@ permissions:
   contents: write
 
 jobs:
+  msi:
+    name: Windows installer
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Run the tests
+        shell: pwsh
+        run: .\gradlew.bat :desktop:desktopTest
+
+      # The WiX toolset the .msi needs is fetched by the Compose plugin itself.
+      - name: Build the installer
+        shell: pwsh
+        run: .\gradlew.bat :desktop:packageMsi
+
+      # Handed to the job that publishes, so that one SHA256SUMS covers both packages.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msi
+          path: desktop/build/compose/binaries/main/msi/*.msi
+          retention-days: 1
+
   deb:
-    name: Debian package
+    name: Debian package and the release
     runs-on: ubuntu-latest
+    needs: msi
 
     steps:
       - uses: actions/checkout@v4
@@ -80,10 +112,15 @@ jobs:
             *) echo "::error::libvlc5 missing from the dependencies"; exit 1 ;;
           esac
 
-      # Published next to the package: it is a 170 MB download and worth being able to check.
+      - uses: actions/download-artifact@v4
+        with:
+          name: msi
+          path: desktop/build/compose/binaries/main/deb
+
+      # Published next to the packages: they are big downloads and worth being able to check.
       - name: Checksum
         working-directory: desktop/build/compose/binaries/main/deb
-        run: sha256sum *.deb > SHA256SUMS
+        run: sha256sum *.deb *.msi > SHA256SUMS
 
       - name: Publish the release
         uses: softprops/action-gh-release@v2
@@ -91,5 +128,6 @@ jobs:
           draft: true
           files: |
             desktop/build/compose/binaries/main/deb/*.deb
+            desktop/build/compose/binaries/main/deb/*.msi
             desktop/build/compose/binaries/main/deb/SHA256SUMS
           body_path: .github/release-notes.md

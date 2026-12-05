@@ -140,6 +140,8 @@ actual class PhraseVault actual constructor(private val directory: File) {
             file.writeText(phrase)
             // Before anybody else can get at it. A file that is 600 only after the fact was
             // readable in between, which for the one secret here is not good enough.
+            // There are no POSIX permissions on Windows and this throws there; the file sits in
+            // the owner's profile, whose ACL already keeps other accounts out.
             runCatching {
                 Files.setPosixFilePermissions(
                     file.toPath(),

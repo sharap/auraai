@@ -93,7 +93,7 @@ class FileSyncFolder(
     private fun resolve(path: String, create: Boolean): File? {
         var current = root() ?: return null
         val segments = path.split('/').filter { it.isNotEmpty() }
-        if (segments.isEmpty() || segments.any { it == "." || it == ".." }) return null
+        if (segments.isEmpty() || segments.any(::unsafe)) return null
         for (segment in segments.dropLast(1)) {
             current = File(current, segment)
             if (current.isDirectory) continue
@@ -107,11 +107,19 @@ class FileSyncFolder(
     private fun directory(path: String): File? {
         var current = root() ?: return null
         for (segment in path.split('/').filter { it.isNotEmpty() }) {
-            if (segment == "." || segment == "..") return null
+            if (unsafe(segment)) return null
             current = File(current, segment)
         }
         return current.takeIf { it.isDirectory }
     }
+
+    /**
+     * A segment that could lead out of the folder. `..` everywhere; and on Windows a backslash or
+     * a colon too, because there `a\..\..\x` is a path of its own and `C:x` names another drive —
+     * neither of which a name written by this program ever contains.
+     */
+    private fun unsafe(segment: String): Boolean =
+        segment == "." || segment == ".." || segment.contains('\\') || segment.contains(':')
 
     private companion object {
         const val VERSION_PREFIX = "aura/v1/"

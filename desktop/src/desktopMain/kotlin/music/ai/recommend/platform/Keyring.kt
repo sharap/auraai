@@ -207,7 +207,7 @@ class SecretServiceKeyring : Keyring {
 
     private fun <T> inSession(
         body: (SecretService, org.freedesktop.dbus.connections.impl.DBusConnection, DBusPath) -> T?
-    ): T? = try {
+    ): T? = if (!HostOs.isLinux) null else try {
         DBusConnectionBuilder.forSessionBus().build().use { connection ->
             val service = connection.getRemoteObject(SECRETS, SERVICE_PATH, SecretService::class.java)
             val opened = service.OpenSession(PLAIN, Variant(""))

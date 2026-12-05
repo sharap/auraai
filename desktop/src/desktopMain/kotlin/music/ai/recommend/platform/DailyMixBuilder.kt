@@ -18,7 +18,7 @@ actual class DailyMixBuilder actual constructor() {
 
     private val db = getAppDatabase()
     private val gson = Gson()
-    private val baseDir = File(System.getProperty("user.home"), ".aimusic")
+    private val baseDir = HostOs.dataDir
     private val file get() = File(baseDir, "daily_mix.json")
 
     private class Stored(

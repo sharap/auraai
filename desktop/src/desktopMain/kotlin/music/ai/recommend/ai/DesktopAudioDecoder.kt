@@ -1,5 +1,6 @@
 package music.ai.recommend.ai
 
+import music.ai.recommend.platform.FfmpegTools
 import java.io.BufferedInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -24,7 +25,7 @@ class DesktopAudioDecoder {
      */
     val isAvailable: Boolean by lazy {
         try {
-            val probe = ProcessBuilder("ffmpeg", "-version")
+            val probe = ProcessBuilder(FfmpegTools.ffmpeg, "-version")
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .start()
@@ -81,7 +82,7 @@ class DesktopAudioDecoder {
             // read below stops at the sample that is wanted, so the surplus costs a fraction of a
             // second of decoding and buys an excerpt that is never a sample short.
             val builder = ProcessBuilder(
-                "ffmpeg",
+                FfmpegTools.ffmpeg,
                 "-ss", formatSeconds(startSeconds),
                 "-i", path,
                 "-t", formatSeconds(durationMs / 1000.0 + SPAN_SLACK_SECONDS),
@@ -171,7 +172,7 @@ class DesktopAudioDecoder {
     /** Track length from ffprobe, for the files the library scanner could not read a header from. */
     private fun probeDurationMs(path: String): Long = try {
         val builder = ProcessBuilder(
-            "ffprobe",
+            FfmpegTools.ffprobe,
             "-v", "error",
             "-show_entries", "format=duration",
             "-of", "default=noprint_wrappers=1:nokey=1",
@@ -188,7 +189,7 @@ class DesktopAudioDecoder {
     /** How many channels the audio stream carries, so they can be mixed down here. */
     private fun probeChannels(path: String): Int = try {
         val process = ProcessBuilder(
-            "ffprobe",
+            FfmpegTools.ffprobe,
             "-v", "error",
             "-select_streams", "a:0",
             "-show_entries", "stream=channels",

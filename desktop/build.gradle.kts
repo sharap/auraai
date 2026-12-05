@@ -133,6 +133,26 @@ compose.desktop {
                 iconFile.set(project.file("packaging/aimusic.png"))
                 shortcut = true
             }
+
+            /*
+             * Built on Windows only — jpackage makes packages for the system it runs on, and the
+             * Compose plugin fetches the WiX toolset the .msi needs by itself.
+             *
+             * VLC and ffmpeg are not inside: an .msi has no way to depend on another package, so
+             * they are the owner's to install (see the README), the way the .deb and the .rpm
+             * name them as dependencies.
+             */
+            windows {
+                // What Windows recognises an older AiMusic by, so that installing a newer one
+                // replaces it instead of standing beside it. Never to be changed.
+                upgradeUuid = "c2a96487-9d76-4420-be74-9d836b6dc104"
+                // Into the user's own profile, so installing asks for no administrator.
+                perUserInstall = true
+                dirChooser = true
+                menuGroup = "AiMusic"
+                shortcut = true
+                iconFile.set(project.file("packaging/aimusic.ico"))
+            }
         }
     }
 }

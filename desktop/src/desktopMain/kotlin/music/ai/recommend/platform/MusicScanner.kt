@@ -29,7 +29,7 @@ actual class MusicScanner actual constructor() {
     }
 
     actual fun scanMusic(): List<Folder> {
-        return scanCustomPath(System.getProperty("user.home") + "/Music")
+        return scanCustomPath(File(System.getProperty("user.home"), "Music").path)
     }
 
     actual fun scanCustomPath(path: String): List<Folder> {

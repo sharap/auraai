@@ -104,7 +104,7 @@ enum class ModelAsset(
  */
 class ModelRepository private constructor() {
 
-    private val modelsDir = File(System.getProperty("user.home"), ".aimusic/models")
+    private val modelsDir = File(HostOs.dataDir, "models")
     private val mutex = Mutex()
 
     private val _progress = MutableStateFlow(ModelProgress())

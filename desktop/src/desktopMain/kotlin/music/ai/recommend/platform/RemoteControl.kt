@@ -62,6 +62,9 @@ actual class RemoteControlService actual constructor(private val remote: Playbac
 
     actual fun start() {
         if (connection != null) return
+        // MPRIS is a Linux desktop's. Elsewhere there is no session bus to find, and the window
+        // still takes the media keys whenever it has focus, through Compose itself.
+        if (!HostOs.isLinux) return
         val bus = try {
             DBusConnectionBuilder.forSessionBus().build()
         } catch (e: Throwable) {

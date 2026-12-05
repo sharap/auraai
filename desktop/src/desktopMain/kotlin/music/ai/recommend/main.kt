@@ -7,7 +7,7 @@ import kotlin.system.exitProcess
 fun main() {
     // Before anything else has anything to say: everything printed from here on is kept beside
     // the data as well as shown, so a fault does not have to be reproduced to be read.
-    ConsoleLog.beside(java.io.File(System.getProperty("user.home"), ".aimusic"))
+    ConsoleLog.beside(music.ai.recommend.platform.HostOs.dataDir)
     println("Starting Desktop App...")
     application {
         Window(

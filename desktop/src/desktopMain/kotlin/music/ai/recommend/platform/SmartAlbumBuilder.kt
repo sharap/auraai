@@ -22,7 +22,7 @@ actual class SmartAlbumBuilder actual constructor(private val textEncoder: ClapT
 
     private val db = getAppDatabase()
     private val gson = Gson()
-    private val baseDir = File(System.getProperty("user.home"), ".aimusic")
+    private val baseDir = HostOs.dataDir
     private val albumsFile get() = File(baseDir, "smart_albums.json")
     private val labelsFile get() = File(baseDir, "smart_album_labels.bin")
 

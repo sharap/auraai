@@ -8,7 +8,11 @@ import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
 actual class MusicPlayer actual constructor() {
     private val factory = try {
         MediaPlayerFactory()
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
+        // Said, because without it a missing libVLC is a player that silently plays nothing. On
+        // Windows it is found through the registry entry the VLC installer writes, and it has to
+        // be the 64-bit VLC, the same as the runtime this app ships with.
+        println("MusicPlayer: libVLC could not be loaded, nothing will play (${e.message})")
         null
     }
     

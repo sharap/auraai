@@ -73,6 +73,58 @@ jobs:
             desktop/build/test-results/
           retention-days: 7
 
+  windows:
+    name: Desktop port on Windows
+    runs-on: windows-latest
+
+    # The same build and tests on the other system the port ships for. Nobody here has a Windows
+    # machine, so this job is the only thing that ever compiles, tests and packages it there — the
+    # .msi included, so a packaging fault shows up on a push rather than on the day of a release.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # gradlew.bat rather than gradlew: the checkout here turns line endings into CRLF, and the
+      # shell script does not survive that.
+      - name: Build and test
+        shell: pwsh
+        run: .\gradlew.bat :shared:build :desktop:build
+
+      - name: Count what ran
+        if: always()
+        shell: bash
+        run: |
+          total=0
+          for dir in shared/build/test-results/*/ desktop/build/test-results/*/; do
+            [ -d "$dir" ] || continue
+            sum() { grep -ho "$1=\"[0-9]*\"" "$dir"*.xml 2>/dev/null | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}'; }
+            n=$(sum tests); f=$(sum failures); k=$(sum skipped)
+            echo "::notice title=$dir (Windows)::$n tests, $f failures, $k skipped"
+            total=$((total + n))
+          done
+          [ "$total" -gt 0 ] || { echo "::error::no test results at all"; exit 1; }
+
+      - name: Build the installer
+        shell: pwsh
+        run: .\gradlew.bat :desktop:packageMsi
+
+      - name: Keep the reports when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-windows
+          path: |
+            shared/build/reports/tests/
+            desktop/build/reports/tests/
+          retention-days: 7
+
   android-tests:
     name: Android instrumented test sources compile
     runs-on: ubuntu-latest

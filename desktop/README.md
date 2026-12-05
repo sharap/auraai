@@ -5,7 +5,9 @@ their tags say. It is a Compose Multiplatform port of [Aura AI](https://github.c
 app; the AI pipeline is the same, the platform layer is not.
 
 Nothing leaves the machine. The library, the embeddings and the listening history all stay in
-`~/.aimusic/`.
+`~/.aimusic/` — on Windows, `%USERPROFILE%\.aimusic\`.
+
+It runs on Linux and on Windows.
 
 ## What it does
 
@@ -35,7 +37,8 @@ Nothing leaves the machine. The library, the embeddings and the listening histor
 - **Play similar.** Queues the nearest tracks in embedding space to the one playing: the same
   neighbourhood the wave starts from, as a fixed list rather than a stream.
 - **External control.** Publishes MPRIS on the session bus, so media keys, the desktop's player
-  widget, Bluetooth headset buttons and `playerctl` all drive it.
+  widget, Bluetooth headset buttons and `playerctl` all drive it. Linux only: on Windows the
+  media keys reach the player only while its window has focus.
 
 ## Requirements
 
@@ -57,6 +60,19 @@ On Fedora, where both now come from the distribution's own repositories:
 sudo dnf install vlc-libs vlc-plugins-base ffmpeg-free
 ```
 
+On Windows, 64-bit VLC (it is found through the registry entry its installer writes) and ffmpeg:
+
+```
+winget install VideoLAN.VLC Gyan.FFmpeg
+```
+
+ffmpeg is looked for on the PATH and in winget's own links folder, so an app that was already open
+finds it without a restart. One unpacked by hand elsewhere is pointed at with
+`-Daimusic.ffmpeg=<folder with ffmpeg.exe and ffprobe.exe>`.
+
+Without a keyring service on Windows, the sync phrase, if one is set, is kept in
+`%USERPROFILE%\.aimusic\phrase`, which only that account can read.
+
 ## Running
 
 From the source tree:
@@ -65,7 +81,10 @@ From the source tree:
 ./gradlew :desktop:run
 ```
 
-Once a package is installed, from the menu — *AiMusic*, under Audio — or by name:
+On Windows, from the source tree: `gradlew.bat :desktop:run`.
+
+Once a package is installed, from the menu — *AiMusic*, under Audio, or in the Start menu on
+Windows — or, on Linux, by name:
 
 ```
 aimusic
@@ -76,7 +95,13 @@ aimusic
 ```
 ./gradlew :desktop:packageRpm      # Fedora and the other rpm distributions
 ./gradlew :desktop:packageDeb      # Debian and Ubuntu
+gradlew.bat :desktop:packageMsi    # Windows, on Windows
 ```
+
+The .msi installs into the user's own profile without asking for an administrator, and lands in
+`desktop/build/compose/binaries/main/msi/`. The WiX toolset it needs is downloaded by the build on
+first use. It cannot carry VLC and ffmpeg as dependencies, so those are installed as above. CI
+builds it on every push (the *Desktop port on Windows* job) and attaches it to the release.
 
 Each format is assembled by its own distribution's tool — `rpmbuild` for the first, `dpkg-deb` and
 `fakeroot` for the second — so a machine can only build the format it is. Name the format you want

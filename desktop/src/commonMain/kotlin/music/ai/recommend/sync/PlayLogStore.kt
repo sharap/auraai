@@ -71,7 +71,7 @@ class PlayLogStore(
             keys[song.path] = TrackKey.describe(
                 artist = song.artist,
                 title = song.title,
-                fileName = song.path.substringAfterLast('/'),
+                fileName = fileNameOf(song.path),
                 durationMs = song.duration,
                 hash = known[song.path]
             )

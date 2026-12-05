@@ -105,7 +105,8 @@ class PhraseVaultTest {
         assertFalse(vault.keep("sync early up"), "без связки это не keyring")
         assertEquals(PhraseKept.FILE, vault.where)
         assertEquals("sync early up", phraseFile().readText())
-        assertEquals(
+        // Windows has no POSIX permissions to look at: there the profile's ACL does this job.
+        if (!HostOs.isWindows) assertEquals(
             setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
             Files.getPosixFilePermissions(phraseFile().toPath()),
             "права должны быть только у владельца"

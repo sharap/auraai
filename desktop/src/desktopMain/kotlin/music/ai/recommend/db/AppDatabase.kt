@@ -791,7 +791,7 @@ class DesktopMusicDao(private val baseDir: File) : MusicDao {
 }
 
 class DesktopAppDatabase : AppDatabase {
-    private val baseDir = File(System.getProperty("user.home"), ".aimusic")
+    private val baseDir = music.ai.recommend.platform.HostOs.dataDir
     private val dao = DesktopMusicDao(baseDir)
     
     override fun musicDao(): MusicDao = dao

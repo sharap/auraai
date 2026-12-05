@@ -113,6 +113,11 @@ class FileSyncFolderTest {
         assertFalse(folder().append("../escaped.jsonl", listOf("нет")))
         assertFalse(folder().append("history/../../escaped.jsonl", listOf("нет")))
         assertNull(folder().lines(second, "../escaped.jsonl"))
+        // What leaves the folder on Windows, and is refused everywhere so that it does not matter
+        // which machine the other device's directory is read on.
+        assertFalse(folder().append("history\\..\\..\\escaped.jsonl", listOf("нет")))
+        assertFalse(folder().append("C:escaped.jsonl", listOf("нет")))
+        assertNull(folder().lines(second, "..\\escaped.jsonl"))
         assertFalse(File(root.parentFile, "escaped.jsonl").exists())
     }
 
