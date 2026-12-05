@@ -3,11 +3,14 @@ name: Desktop release
 # Pushing a version tag publishes a release with the Debian package attached, so a release is a
 # `git tag` rather than someone remembering to build and upload by hand.
 #
-# Named for the desktop port because the repository now holds both: the Android app's own release
-# goes out as a signed APK and does not pass through here. This file lived under the desktop's own
-# directory for a while after the two repositories were merged, where GitHub does not look for
-# workflows at all — so the release was not broken, it simply never ran again. Moved up, with every
-# path that said composeApp pointed at desktop instead.
+# Named for the desktop port because that is all it builds, but the release it drafts is the one
+# release of both ports. The APKs want 438 MB of model weights and the release key, the rpm wants a
+# Fedora machine, and neither belongs on a runner: they are built locally and added to the draft
+# by hand, with their lines in SHA256SUMS, before it is published.
+#
+# This file lived under the desktop's own directory for a while after the two repositories were
+# merged, where GitHub does not look for workflows at all — so the release was not broken, it
+# simply never ran again. Moved up, with every path that said composeApp pointed at desktop instead.
 on:
   push:
     tags:
@@ -89,4 +92,4 @@ jobs:
           files: |
             desktop/build/compose/binaries/main/deb/*.deb
             desktop/build/compose/binaries/main/deb/SHA256SUMS
-          body_path: .github/desktop-release-notes.md
+          body_path: .github/release-notes.md

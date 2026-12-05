@@ -96,7 +96,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "AiMusic"
-            packageVersion = "1.1.1"
+            packageVersion = "1.2.0"
             description = "Music player with CLAP audio search and smart albums"
             vendor = "Nikita"
 
