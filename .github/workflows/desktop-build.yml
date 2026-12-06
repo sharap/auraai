@@ -115,6 +115,16 @@ jobs:
         shell: pwsh
         run: .\gradlew.bat :desktop:packageMsi
 
+      # So that the installer of any push can be tried on a real Windows machine without tagging a
+      # release: CI is the only place it is built, and nobody here runs Windows.
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: AiMusic-msi
+          path: desktop/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Keep the reports when something failed
         if: failure()
         uses: actions/upload-artifact@v4
