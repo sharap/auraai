@@ -95,7 +95,7 @@ jobs:
       # shell script does not survive that.
       - name: Build and test
         shell: pwsh
-        run: .\gradlew.bat :shared:build :desktop:build
+        run: .\gradlew.bat --continue :shared:build :desktop:build
 
       - name: Count what ran
         if: always()

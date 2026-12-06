@@ -258,7 +258,7 @@ class ModelRepository private constructor() {
             part.delete()
             throw IOException("${asset.fileName}: checksum mismatch")
         }
-        if (!part.renameTo(target)) {
+        if (!music.ai.recommend.sync.replaceFile(part, target)) {
             throw IOException("Could not move ${asset.fileName} into place")
         }
     }

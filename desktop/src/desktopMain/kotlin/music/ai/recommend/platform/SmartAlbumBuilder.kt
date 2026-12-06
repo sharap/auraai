@@ -176,10 +176,7 @@ actual class SmartAlbumBuilder actual constructor(private val textEncoder: ClapT
             // Written aside and renamed, so a crash mid-write cannot leave a half-parsed cache.
             val tmp = File(albumsFile.path + ".tmp")
             tmp.writer().use { gson.toJson(stored, it) }
-            if (!tmp.renameTo(albumsFile)) {
-                albumsFile.delete()
-                tmp.renameTo(albumsFile)
-            }
+            music.ai.recommend.sync.replaceFile(tmp, albumsFile)
         }.onFailure { println("SmartAlbums: could not cache albums: ${it.message}") }
     }
 

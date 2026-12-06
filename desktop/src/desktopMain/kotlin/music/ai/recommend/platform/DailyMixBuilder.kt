@@ -143,10 +143,7 @@ actual class DailyMixBuilder actual constructor() {
             // Written aside and renamed, so a crash mid-write cannot leave a half-parsed file.
             val tmp = File(file.path + ".tmp")
             tmp.writer().use { gson.toJson(stored, it) }
-            if (!tmp.renameTo(file)) {
-                file.delete()
-                tmp.renameTo(file)
-            }
+            music.ai.recommend.sync.replaceFile(tmp, file)
         }.onFailure { println("DailyMix: could not store the playlist: ${it.message}") }
     }
 

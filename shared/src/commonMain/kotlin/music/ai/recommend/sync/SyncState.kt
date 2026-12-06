@@ -213,7 +213,7 @@ class SyncState private constructor(
         file.parentFile?.mkdirs()
         val temporary = File(file.parentFile, file.name + ".new")
         temporary.writeText(json.toString())
-        if (temporary.renameTo(file)) true else { temporary.delete(); false }
+        replaceFile(temporary, file)
     } catch (e: Exception) {
         false
     }

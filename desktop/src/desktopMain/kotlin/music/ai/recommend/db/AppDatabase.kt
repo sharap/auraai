@@ -209,10 +209,7 @@ class DesktopMusicDao(private val baseDir: File) : MusicDao {
                     if (row.vector.isEmpty()) out.writeUTF(row.refusedStamp.orEmpty())
                 }
             }
-            if (!tmp.renameTo(embeddingsFile)) {
-                embeddingsFile.delete()
-                tmp.renameTo(embeddingsFile)
-            }
+            music.ai.recommend.sync.replaceFile(tmp, embeddingsFile)
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -325,10 +322,7 @@ class DesktopMusicDao(private val baseDir: File) : MusicDao {
                     out.writeLong(held.excerptStartMs ?: UNKNOWN_START)
                 }
             }
-            if (!tmp.renameTo(printsFile)) {
-                printsFile.delete()
-                tmp.renameTo(printsFile)
-            }
+            music.ai.recommend.sync.replaceFile(tmp, printsFile)
         } catch (e: Exception) {
             println("DesktopMusicDao: could not store $changed prints: ${e.message}")
         }
@@ -538,10 +532,7 @@ class DesktopMusicDao(private val baseDir: File) : MusicDao {
                 writeHistoryHeader(out)
                 for (event in events) writeRecord(out, event)
             }
-            if (!tmp.renameTo(historyFile)) {
-                historyFile.delete()
-                if (!tmp.renameTo(historyFile)) return false
-            }
+            if (!music.ai.recommend.sync.replaceFile(tmp, historyFile)) return false
             countOnDisk = events.size
             return true
         } catch (e: Exception) {

@@ -62,10 +62,7 @@ object SyncIdentity {
             val created = newDeviceId(random)
             val temporary = File(file.parentFile, file.name + ".new")
             temporary.writeText(created)
-            if (!temporary.renameTo(file)) {
-                temporary.delete()
-                return null
-            }
+            if (!replaceFile(temporary, file)) return null
             created
         }.getOrNull()
     }
