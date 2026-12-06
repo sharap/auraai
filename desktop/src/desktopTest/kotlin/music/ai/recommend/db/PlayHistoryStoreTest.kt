@@ -192,6 +192,16 @@ class PlayHistoryStoreTest {
         )
         val before = historyFile.readBytes()
         baseDir.setWritable(false)
+        // On Windows that only sets the read-only attribute, which does not stop a file being made
+        // in the directory, so a failing conversion cannot be staged there at all. Asked of the
+        // system rather than of its name: whatever cannot be shut is not tested as shut.
+        val probe = File(baseDir, "probe")
+        if (runCatching { probe.createNewFile() }.getOrDefault(false)) {
+            probe.delete()
+            baseDir.setWritable(true)
+            println("PlayHistoryStoreTest: this system cannot make a directory read-only; skipped")
+            return
+        }
         try {
             runBlocking {
                 val dao = dao()
